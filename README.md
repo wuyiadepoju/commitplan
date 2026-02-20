@@ -26,6 +26,7 @@ package main
 import (
     "context"
     "github.com/wuyiadepoju/commitplan"
+    spannerdriver "github.com/wuyiadepoju/commitplan/drivers/spanner"
     "cloud.google.com/go/spanner"
 )
 
@@ -41,7 +42,7 @@ func main() {
     plan.Add(spanner.Insert("outbox_events", []string{"id", "event_name"}, []interface{}{"1", "ProductCreated"}))
     
     // Create a committer and apply the plan
-    committer := commitplan.NewSpannerCommitter(client)
+    committer := spannerdriver.NewCommitter(client)
     if err := committer.Apply(ctx, plan); err != nil {
         // Handle error
     }
@@ -63,10 +64,15 @@ mutations := plan.Mutations() // Returns all mutations
 
 ### Committer
 
-The `Committer` interface and `SpannerCommitter` implementation handle applying plans:
+The `Committer` interface is defined in the root package, with driver-specific implementations in subpackages:
 
 ```go
-committer := commitplan.NewSpannerCommitter(spannerClient)
+import (
+    "github.com/wuyiadepoju/commitplan"
+    spannerdriver "github.com/wuyiadepoju/commitplan/drivers/spanner"
+)
+
+committer := spannerdriver.NewCommitter(spannerClient)
 err := committer.Apply(ctx, plan)
 ```
 
