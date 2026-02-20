@@ -1,12 +1,16 @@
-# CommitPlan
+# commitplan
 
-A Go package for managing atomic database transaction plans, specifically designed for Google Cloud Spanner.
+A Go package for managing atomic transaction plans with Google Cloud Spanner.
+
+## Overview
+
+`commitplan` provides a simple abstraction for grouping Spanner mutations into atomic transaction plans. This is particularly useful for implementing patterns like the "Golden Mutation Pattern" where you need to ensure multiple mutations (e.g., entity updates and outbox events) are committed atomically.
 
 ## Features
 
-- **Plan**: Wraps a collection of Spanner mutations for atomic commits
-- **Committer**: Interface and implementation for executing transaction plans
-- **SpannerCommitter**: Concrete implementation for Spanner databases
+- **Plan**: A collection of Spanner mutations that can be committed atomically
+- **Committer**: An interface and implementation for applying plans to Spanner
+- **Simple API**: Easy to use and integrate into existing codebases
 
 ## Installation
 
@@ -27,24 +31,45 @@ import (
 
 func main() {
     ctx := context.Background()
-    client, _ := spanner.NewClient(ctx, "projects/.../databases/...")
+    client, _ := spanner.NewClient(ctx, "projects/test/instances/test/databases/test")
     
     // Create a new plan
     plan := commitplan.NewPlan()
     
-    // Add mutations
-    plan.Add(spanner.Insert("users", []string{"id", "name"}, []interface{}{"1", "John"}))
-    plan.Add(spanner.Update("users", []string{"id", "name"}, []interface{}{"1", "Jane"}))
+    // Add mutations to the plan
+    plan.Add(spanner.Insert("products", []string{"id", "name"}, []interface{}{"1", "Product 1"}))
+    plan.Add(spanner.Insert("outbox_events", []string{"id", "event_name"}, []interface{}{"1", "ProductCreated"}))
     
-    // Create committer and apply
+    // Create a committer and apply the plan
     committer := commitplan.NewSpannerCommitter(client)
     if err := committer.Apply(ctx, plan); err != nil {
-        // handle error
+        // Handle error
     }
 }
+```
+
+## Components
+
+### Plan
+
+The `Plan` struct wraps a collection of Spanner mutations:
+
+```go
+plan := commitplan.NewPlan()
+plan.Add(mutation1)
+plan.Add(mutation2)
+mutations := plan.Mutations() // Returns all mutations
+```
+
+### Committer
+
+The `Committer` interface and `SpannerCommitter` implementation handle applying plans:
+
+```go
+committer := commitplan.NewSpannerCommitter(spannerClient)
+err := committer.Apply(ctx, plan)
 ```
 
 ## License
 
 MIT
-# commitplan

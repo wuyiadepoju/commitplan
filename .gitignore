@@ -17,9 +17,13 @@ vendor/
 # Go workspace file
 go.work
 
-# IDE
+# IDE files
 .idea/
 .vscode/
 *.swp
 *.swo
 *~
+
+# OS files
+.DS_Store
+Thumbs.db
